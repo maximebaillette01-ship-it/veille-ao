@@ -1,0 +1,5 @@
+node_modules/
+data/veille.db
+data/abonnes.json
+outbox/*.html
+.env

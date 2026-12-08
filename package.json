@@ -1,0 +1,15 @@
+{
+  "name": "veille-ao",
+  "version": "0.1.0",
+  "description": "Veille des appels d'offres publics (BOAMP) pour les entreprises de nettoyage",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "fetch": "node --no-warnings src/fetch.js",
+    "alerts": "node --no-warnings src/alerts.js",
+    "page": "node --no-warnings src/page.js",
+    "prospects": "node --no-warnings src/prospects.js",
+    "all": "npm run fetch && npm run alerts && npm run page"
+  }
+}

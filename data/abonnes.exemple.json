@@ -1,0 +1,16 @@
+[
+  {
+    "nom": "Exemple Propreté (Bretagne)",
+    "email": "contact@exemple.fr",
+    "departements": ["22", "29", "35", "56"],
+    "motsExclus": ["graisse", "hotte"],
+    "actif": true
+  },
+  {
+    "nom": "Exemple Nettoyage (toute la France)",
+    "email": "devis@exemple.fr",
+    "departements": [],
+    "motsExclus": [],
+    "actif": true
+  }
+]
