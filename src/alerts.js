@@ -68,6 +68,8 @@ for (const abonne of abonnes) {
   const envoye = await envoyer(abonne, mail);
   const chemin = new URL(`${aujourdhui}_${abonne.email.replace(/[^a-z0-9]+/gi, '_')}.html`, OUTBOX_DIR);
   writeFileSync(chemin, mail.html);
-  for (const a of nouvelles) marquer.run(abonne.email, a.idweb);
+  // Sur GitHub Actions (CI=true), une annonce n'est marquée « envoyée » que si l'e-mail est vraiment parti :
+  // ainsi, le jour où la clé Resend est ajoutée, les abonnés reçoivent bien les annonces encore ouvertes.
+  if (envoye || process.env.CI !== 'true') for (const a of nouvelles) marquer.run(abonne.email, a.idweb);
   console.log(`${abonne.email} : ${nouvelles.length} annonce(s) — ${envoye ? 'e-mail envoyé' : 'aperçu écrit dans outbox/'}.`);
 }

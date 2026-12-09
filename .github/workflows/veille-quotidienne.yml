@@ -1,0 +1,72 @@
+name: Veille quotidienne
+
+on:
+  schedule:
+    # Chaque jour à 6 h 17 UTC (7 h 17 à Paris en hiver, 8 h 17 en été)
+    - cron: '17 6 * * *'
+  workflow_dispatch: # bouton « Run workflow » pour lancer à la main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: veille
+  cancel-in-progress: false
+
+jobs:
+  veille:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Liste des abonnés (secret ABONNES_JSON)
+        env:
+          ABONNES_JSON: ${{ secrets.ABONNES_JSON }}
+        run: |
+          if [ -n "$ABONNES_JSON" ]; then
+            printf '%s' "$ABONNES_JSON" > data/abonnes.json
+            node -e "JSON.parse(require('fs').readFileSync('data/abonnes.json','utf8'))"
+            echo "Abonnés chargés."
+          else
+            echo "Pas de secret ABONNES_JSON : les abonnés d'exemple sont utilisés (aucun e-mail envoyé)."
+          fi
+
+      - name: Récupérer les nouveaux appels d'offres
+        run: npm run fetch
+
+      - name: Préparer et envoyer les alertes
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EXPEDITEUR: ${{ vars.EXPEDITEUR }}
+        run: npm run alerts
+
+      - name: Mettre à jour la page
+        env:
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
+        run: npm run page
+
+      - name: Mettre à jour les prospects (le lundi, ou au lancement manuel)
+        run: |
+          if [ "$(date -u +%u)" = "1" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            npm run prospects
+          else
+            echo "Pas lundi : prospects inchangés."
+          fi
+
+      - name: Enregistrer la base et la page
+        run: |
+          rm -f data/abonnes.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/veille.db public/index.html data/prospects.csv
+          if git diff --cached --quiet; then
+            echo "Rien de nouveau."
+          else
+            git commit -m "Veille du $(date -u +%F)"
+            git push
+          fi
